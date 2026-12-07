@@ -17,6 +17,7 @@ public sealed class ClimbHandleAudioTrigger : MonoBehaviour
     private ClimbInteractable climbable;
     private Collider[] handleColliders;
     private readonly Dictionary<Collider, AudioSource> audioSources = new Dictionary<Collider, AudioSource>();
+    private bool hasPlayed;
 
     private void Awake()
     {
@@ -69,6 +70,12 @@ public sealed class ClimbHandleAudioTrigger : MonoBehaviour
             return;
         }
 
+        if (hasPlayed)
+        {
+            return;
+        }
+
+        hasPlayed = true;
         AudioSource audioSource = GetOrCreateAudioSource(nearestCollider);
         audioSource.transform.position = nearestCollider.ClosestPoint(handPosition);
         audioSource.PlayOneShot(creakClip, volume);

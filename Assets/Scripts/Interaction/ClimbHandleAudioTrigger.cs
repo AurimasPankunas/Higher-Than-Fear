@@ -7,9 +7,16 @@ using UnityEngine.XR.Interaction.Toolkit.Locomotion.Climbing;
 
 public sealed class ClimbHandleAudioTrigger : MonoBehaviour
 {
+    private enum PlaybackMode
+    {
+        OncePerPlaySession,
+        EveryGrab
+    }
+
     [FormerlySerializedAs("targetHandle")]
     [SerializeField] private Transform handleGroup;
     [SerializeField] private AudioClip creakClip;
+    [SerializeField] private PlaybackMode playbackMode = PlaybackMode.OncePerPlaySession;
     [SerializeField, Range(0f, 1f)] private float volume = 0.8f;
     [SerializeField, Min(0.01f)] private float minDistance = 1f;
     [SerializeField, Min(0.01f)] private float maxDistance = 25f;
@@ -70,14 +77,14 @@ public sealed class ClimbHandleAudioTrigger : MonoBehaviour
             return;
         }
 
-        if (hasPlayed)
+        if (playbackMode == PlaybackMode.OncePerPlaySession && hasPlayed)
         {
             return;
         }
 
-        hasPlayed = true;
         AudioSource audioSource = GetOrCreateAudioSource(nearestCollider);
         audioSource.transform.position = nearestCollider.ClosestPoint(handPosition);
+        hasPlayed = true;
         audioSource.PlayOneShot(creakClip, volume);
     }
 

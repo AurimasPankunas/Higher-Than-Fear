@@ -11,15 +11,30 @@ public class Button : MonoBehaviour
     [SerializeField] private AudioClip pressClip;
     [SerializeField, Range(0f, 1f)] private float pressVolume = 0.8f;
 
+    private AudioSource pressAudioSource;
+
     public UnityEvent onPressed, onReleased;
-    
+
+    private void Awake()
+    {
+        if (pressClip == null)
+        {
+            return;
+        }
+
+        pressAudioSource = gameObject.AddComponent<AudioSource>();
+        pressAudioSource.playOnAwake = false;
+        pressAudioSource.spatialBlend = 1f;
+        AudioSettingsController.RouteAudioSource(pressAudioSource, GameAudioCategory.SFX);
+    }
+
     private void OnTriggerEnter(Collider other)
     {
         if (other.tag == "Button" && !_deadTimeActive)
         {
-            if (pressClip != null)
+            if (pressClip != null && pressAudioSource != null)
             {
-                AudioSource.PlayClipAtPoint(pressClip, transform.position, pressVolume);
+                pressAudioSource.PlayOneShot(pressClip, pressVolume);
             }
 
             onPressed?.Invoke();

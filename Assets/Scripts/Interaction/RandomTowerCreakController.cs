@@ -142,6 +142,7 @@ public sealed class RandomTowerCreakController : MonoBehaviour
         audioSource.minDistance = minDistance;
         audioSource.maxDistance = Mathf.Max(minDistance, maxDistance);
         audioSource.dopplerLevel = 0f;
+        AudioSettingsController.RouteAudioSource(audioSource, GameAudioCategory.SFX);
     }
 
     private void PlayCreakAtActiveHand()

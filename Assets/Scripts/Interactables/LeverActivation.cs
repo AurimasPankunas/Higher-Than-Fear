@@ -48,6 +48,7 @@ public class LeverActivation : MonoBehaviour
             pullAudioSource.minDistance = minAudioDistance;
             pullAudioSource.maxDistance = Mathf.Max(minAudioDistance, maxAudioDistance);
             pullAudioSource.dopplerLevel = 0f;
+            AudioSettingsController.RouteAudioSource(pullAudioSource, GameAudioCategory.SFX);
         }
     }
 

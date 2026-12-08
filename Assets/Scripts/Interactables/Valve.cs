@@ -169,6 +169,7 @@ public class Valve : MonoBehaviour
         turnAudioSource.minDistance = minAudioDistance;
         turnAudioSource.maxDistance = Mathf.Max(minAudioDistance, maxAudioDistance);
         turnAudioSource.dopplerLevel = 0f;
+        AudioSettingsController.RouteAudioSource(turnAudioSource, GameAudioCategory.SFX);
     }
 
     private Vector3 GetSpinPivotWorld()

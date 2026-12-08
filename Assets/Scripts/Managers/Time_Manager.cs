@@ -21,6 +21,7 @@ public class Time_Manager : MonoBehaviour
     [SerializeField, Min(0f)] private float fogDayDensity = 0.005f;
 
     [SerializeField] private Light directionalLight;
+
     private Material originalSkybox;
     private Material runtimeSkybox;
     [SerializeField] private int minutes;
@@ -36,6 +37,8 @@ public class Time_Manager : MonoBehaviour
         get { return hours; }
         set { hours = value; OnHoursChange(value); }
     }
+
+    public float TimeOfDayHours => hours + (minutes + Mathf.Clamp01(tempSecond)) / 60f;
 
     [SerializeField] private int days;
     public int Days

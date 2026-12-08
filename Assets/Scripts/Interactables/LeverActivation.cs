@@ -17,7 +17,15 @@ public class LeverActivation : MonoBehaviour
     [SerializeField]
     private bool isLocked;
 
+    [Header("Pull Audio")]
+    [SerializeField] private AudioClip pullClip;
+    [SerializeField, Range(0f, 1f)] private float pullVolume = 0.8f;
+    [SerializeField, Min(0.01f)] private float minAudioDistance = 1f;
+    [SerializeField, Min(0.01f)] private float maxAudioDistance = 15f;
+
     public UnityEvent onLocked;
+
+    private AudioSource pullAudioSource;
 
     private void Awake()
     {
@@ -29,6 +37,18 @@ public class LeverActivation : MonoBehaviour
 
         if (grabInteractable == null)
             grabInteractable = GetComponent<XRGrabInteractable>();
+
+        if (pullClip != null)
+        {
+            pullAudioSource = gameObject.AddComponent<AudioSource>();
+            pullAudioSource.playOnAwake = false;
+            pullAudioSource.loop = false;
+            pullAudioSource.spatialBlend = 1f;
+            pullAudioSource.rolloffMode = AudioRolloffMode.Logarithmic;
+            pullAudioSource.minDistance = minAudioDistance;
+            pullAudioSource.maxDistance = Mathf.Max(minAudioDistance, maxAudioDistance);
+            pullAudioSource.dopplerLevel = 0f;
+        }
     }
 
     private void FixedUpdate()
@@ -44,6 +64,9 @@ public class LeverActivation : MonoBehaviour
     private void LockLever()
     {
         isLocked = true;
+        if (pullAudioSource != null)
+            pullAudioSource.PlayOneShot(pullClip, pullVolume);
+
         onLocked?.Invoke();
         // Stop any residual physics motion.
         leverBody.linearVelocity = Vector3.zero;

@@ -26,10 +26,17 @@ public class Valve : MonoBehaviour
     [Tooltip("If the valve only turns and locks when moved the wrong way in VR, toggle this.")]
     [SerializeField] private bool counterClockwise = true;
 
+    [Header("Turning Audio")]
+    [SerializeField] private AudioClip turnClip;
+    [SerializeField, Range(0f, 1f)] private float turnVolume = 0.8f;
+    [SerializeField, Min(0.01f)] private float minAudioDistance = 1f;
+    [SerializeField, Min(0.01f)] private float maxAudioDistance = 15f;
+
     public UnityEvent onLocked;
 
     private Rigidbody valveBody;
     private XRGrabInteractable grabInteractable;
+    private AudioSource turnAudioSource;
 
     private IXRSelectInteractor activeInteractor;
 
@@ -43,6 +50,7 @@ public class Valve : MonoBehaviour
 
     private float previousHandAngle;
     private float progressAngle;
+    private float nextTurnSoundAngle = 90f;
     private bool hasHandAngle;
     private bool isLocked;
 
@@ -57,6 +65,7 @@ public class Valve : MonoBehaviour
 
         SetupRigidbody();
         SetupGrabInteractable();
+        SetupTurnAudio();
 
         worldAxis = transform.TransformDirection(spinAxis).normalized;
         pivotWorld = GetSpinPivotWorld();
@@ -147,6 +156,21 @@ public class Valve : MonoBehaviour
         grabInteractable.selectExited.AddListener(OnSelectExited);
     }
 
+    private void SetupTurnAudio()
+    {
+        if (turnClip == null)
+            return;
+
+        turnAudioSource = gameObject.AddComponent<AudioSource>();
+        turnAudioSource.playOnAwake = false;
+        turnAudioSource.loop = false;
+        turnAudioSource.spatialBlend = 1f;
+        turnAudioSource.rolloffMode = AudioRolloffMode.Logarithmic;
+        turnAudioSource.minDistance = minAudioDistance;
+        turnAudioSource.maxDistance = Mathf.Max(minAudioDistance, maxAudioDistance);
+        turnAudioSource.dopplerLevel = 0f;
+    }
+
     private Vector3 GetSpinPivotWorld()
     {
         Collider valveCollider = GetComponentInChildren<Collider>();
@@ -215,6 +239,14 @@ public class Valve : MonoBehaviour
             return;
 
         progressAngle += Mathf.Min(turnDelta, remainingAngle);
+
+        if (progressAngle >= nextTurnSoundAngle)
+        {
+            if (turnAudioSource != null)
+                turnAudioSource.PlayOneShot(turnClip, turnVolume);
+
+            nextTurnSoundAngle = (Mathf.Floor(progressAngle / 90f) + 1f) * 90f;
+        }
 
         float visualAngle = counterClockwise ? progressAngle : -progressAngle;
         Quaternion rotationDelta = Quaternion.AngleAxis(visualAngle, axisInParentSpace);

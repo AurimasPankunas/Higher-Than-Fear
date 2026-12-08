@@ -43,7 +43,6 @@ public class WeatherManager : MonoBehaviour
     /// </summary>
     [SerializeField] private Weather currentWeather = new Weather("Sunny", 25f, 0f, 5f);
 
-
     /// <summary>
     /// Returns the current weather condition.
     /// </summary>
@@ -104,6 +103,12 @@ public class WeatherManager : MonoBehaviour
         {
             currentWeather.name = "Rainy";
             Debug.Log("Weather changed to Rainy");
+        }
+
+        if (Keyboard.current != null && Keyboard.current.nKey.wasPressedThisFrame)
+        {
+            SetWeather("Sunny", 25f, 0f, 5f);
+            Debug.Log("Weather changed to Sunny");
         }
     }
 }

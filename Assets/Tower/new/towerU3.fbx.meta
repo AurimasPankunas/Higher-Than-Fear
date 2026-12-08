@@ -1,0 +1,356 @@
+fileFormatVersion: 2
+guid: 5cc202c94b448ad4f8e50e238c419303
+ModelImporter:
+  serializedVersion: 24600
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Black Powder Coating Texture
+    second: {fileID: 2100000, guid: 688ca45cbdaff974f8d066a4643a0a62, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Diamond Grid
+    second: {fileID: 2100000, guid: 4006d1c9c7071a84bbf242c690ab746e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Grey painted lightly scratched metal
+    second: {fileID: 2100000, guid: 688ca45cbdaff974f8d066a4643a0a62, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Grey painted metal
+    second: {fileID: 2100000, guid: 688ca45cbdaff974f8d066a4643a0a62, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Headlight glass
+    second: {fileID: 2100000, guid: cc84faf2a9dbad446b2f364f55b8d9fe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Metal
+    second: {fileID: 2100000, guid: 0a68c3976f4f6d843bb6b1cb9b810447, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Metal 04
+    second: {fileID: 2100000, guid: 688ca45cbdaff974f8d066a4643a0a62, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Metal 04.001
+    second: {fileID: 2100000, guid: 688ca45cbdaff974f8d066a4643a0a62, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Oxidized Steel Flaked Paint
+    second: {fileID: 2100000, guid: 688ca45cbdaff974f8d066a4643a0a62, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Rusty Steel Grate
+    second: {fileID: 2100000, guid: 6add5bc5d030d594eaa8f1587c3d5736, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Rusty Steel Grate.001
+    second: {fileID: 2100000, guid: 6add5bc5d030d594eaa8f1587c3d5736, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Rusty Steel Grate.003
+    second: {fileID: 2100000, guid: 6add5bc5d030d594eaa8f1587c3d5736, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Rusty Steel Grate.005
+    second: {fileID: 2100000, guid: 6add5bc5d030d594eaa8f1587c3d5736, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Rusty Steel Grate.006
+    second: {fileID: 2100000, guid: 6add5bc5d030d594eaa8f1587c3d5736, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Rusty Steel Grate.007
+    second: {fileID: 2100000, guid: 6add5bc5d030d594eaa8f1587c3d5736, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Rusty Steel Grate.008
+    second: {fileID: 2100000, guid: 6add5bc5d030d594eaa8f1587c3d5736, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Worn Painted Metal
+    second: {fileID: 2100000, guid: 688ca45cbdaff974f8d066a4643a0a62, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Worn Painted Metal.001
+    second: {fileID: 2100000, guid: 688ca45cbdaff974f8d066a4643a0a62, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Worn Painted Metal.003
+    second: {fileID: 2100000, guid: 688ca45cbdaff974f8d066a4643a0a62, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Worn Painted Metal.005
+    second: {fileID: 2100000, guid: 688ca45cbdaff974f8d066a4643a0a62, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Worn Painted Metal.006
+    second: {fileID: 2100000, guid: 688ca45cbdaff974f8d066a4643a0a62, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Worn Painted Metal.007
+    second: {fileID: 2100000, guid: 688ca45cbdaff974f8d066a4643a0a62, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Worn Painted Metal.008
+    second: {fileID: 2100000, guid: 688ca45cbdaff974f8d066a4643a0a62, type: 2}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Diffuse
+    second: {fileID: 2800000, guid: d3ab107183a1d2140ba2c4c4b05934b1, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: MetalWalkway006_4K-JPG_Color
+    second: {fileID: 2800000, guid: 3726d2dfb69f2d64692f5694b15b9b81, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: MetalWalkway006_4K-JPG_Metalness
+    second: {fileID: 2800000, guid: 7cfc0fc76f0286546b87046204e772d2, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: MetalWalkway006_4K-JPG_NormalGL
+    second: {fileID: 2800000, guid: 756253dcdbd234e4188e0c2bd88f6f30, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: MetalWalkway006_4K-JPG_Opacity
+    second: {fileID: 2800000, guid: fb35f276db7a60949be5baaf9ac93bed, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: MetalWalkway006_4K-JPG_Roughness
+    second: {fileID: 2800000, guid: 7c5e74681314a0f439736fcaa7603269, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Roughness
+    second: {fileID: 2800000, guid: b13934d43b0bf5544afb5e7d6e68b5c5, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Rusted Metal_BaseColor
+    second: {fileID: 2800000, guid: 8dc7895e22c73f44291986e804cf73fd, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Rusted Metal_Metallic
+    second: {fileID: 2800000, guid: e2c189634a701c14cbe1bba045acd819, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Rusted Metal_Normal
+    second: {fileID: 2800000, guid: 65c14dcdbbf379647805f47763300bcd, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Rusted Metal_Roughness
+    second: {fileID: 2800000, guid: 994c1a1c052144e4597f08874d4e3cb3, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: metal09_normal_opengl
+    second: {fileID: 2800000, guid: 27660fc9877823e4ea5dce61978bd828, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: metal09_roughness
+    second: {fileID: 2800000, guid: 4df32d6ee881c1845815b6f29eb4775d, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: metal09_specular
+    second: {fileID: 2800000, guid: 4a10c79ef74ab1c498430428af37839f, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: metal09a_diffuse
+    second: {fileID: 2800000, guid: 780a2755195f59e49a567f06e2399f3d, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: metal_05_color
+    second: {fileID: 2800000, guid: fbc4faff8096a1749a9143ac42377a73, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: metal_05_metallic
+    second: {fileID: 2800000, guid: c1c7653d591fbcc459fbba1c6e96ef47, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: metal_diffuse
+    second: {fileID: 2800000, guid: 4036583e06036fb4f87a4a79af1f3356, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: metal_metallic
+    second: {fileID: 2800000, guid: 3b41b26f1668c824fa3b6e09eaa07562, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: metal_normal_opengl
+    second: {fileID: 2800000, guid: 67a31919c7f56b947b8841d7c1dad7d8, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: metal_specular
+    second: {fileID: 2800000, guid: 003827642a51e2944991feab49a2d26b, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: metal_wire_Opacity
+    second: {fileID: 2800000, guid: 8ababce32e7a94c47a67d73a599ab4d7, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: metal_wire_basecolor
+    second: {fileID: 2800000, guid: 11b44f924821aa74e8a01bb47b6a4d2f, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: metal_wire_metallic
+    second: {fileID: 2800000, guid: 8ab13701c2f329d4fabac65fdbfd9980, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: metal_wire_roughness
+    second: {fileID: 2800000, guid: af59e1077660ac84c843be0af6ba805b, type: 3}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    preBakeConvexCollisionMesh: 0
+    preBakeTriangleCollisionMesh: 0
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    importUVs: -1
+    importVertexColors: 1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+    calculateBlendshapeNormalsDeltaFromImportedNormals: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

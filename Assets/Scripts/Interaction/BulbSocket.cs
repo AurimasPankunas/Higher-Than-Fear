@@ -68,6 +68,12 @@ public sealed class BulbSocket : MonoBehaviour, IXRSelectFilter
             socketInteractor.selectExited.RemoveListener(OnSocketSelectExited);
         }
 
+        if (trackedBulb != null)
+        {
+            trackedBulb.MarkRemoved();
+            trackedBulb = null;
+        }
+
         SetLighting(false);
     }
 
@@ -79,25 +85,30 @@ public sealed class BulbSocket : MonoBehaviour, IXRSelectFilter
         }
 
         ScrewableBulb bulb = interactable.transform.GetComponentInParent<ScrewableBulb>();
-        return bulb != null && bulb.CanBeStaged;
+        return bulb != null && (!bulb.IsInstalled || ReferenceEquals(bulb, trackedBulb));
     }
 
     private void OnSocketSelectEntered(SelectEnterEventArgs args)
     {
         ScrewableBulb bulb = args.interactableObject.transform.GetComponentInParent<ScrewableBulb>();
         trackedBulb = bulb;
-        if (bulb != null && bulb.CanBeSocketed)
+        if (bulb != null)
         {
             bulb.MarkInstalled();
         }
 
-        SetLighting(bulb != null && bulb.CanBeSocketed);
+        SetLighting(bulb != null);
     }
 
     private void OnSocketSelectExited(SelectExitEventArgs args)
     {
         ScrewableBulb bulb = args.interactableObject.transform.GetComponentInParent<ScrewableBulb>();
-        if (bulb == null || !bulb.IsInstalled)
+        if (bulb != null)
+        {
+            bulb.MarkRemoved();
+        }
+
+        if (bulb == null || ReferenceEquals(bulb, trackedBulb))
         {
             trackedBulb = null;
             SetLighting(false);

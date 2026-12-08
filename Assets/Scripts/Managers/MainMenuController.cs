@@ -1,11 +1,15 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public sealed class MainMenuController : MonoBehaviour
 {
     [SerializeField] private string gameplaySceneName = "Main Scene";
     [SerializeField] private GameObject mainMenuPanel;
     [SerializeField] private GameObject optionsPanel;
+
+    private bool isLoadingScene;
 
     private void Start()
     {
@@ -32,6 +36,11 @@ public sealed class MainMenuController : MonoBehaviour
 
     public void StartGame()
     {
+        if (isLoadingScene)
+        {
+            return;
+        }
+
         if (string.IsNullOrWhiteSpace(gameplaySceneName))
         {
             Debug.LogError("MainMenuController requires a gameplay scene name.", this);
@@ -46,7 +55,15 @@ public sealed class MainMenuController : MonoBehaviour
             return;
         }
 
-        SceneManager.LoadScene(gameplaySceneName);
+        Camera mainCamera = Camera.main;
+        if (mainCamera == null)
+        {
+            Debug.LogError("MainMenuController requires an active Main Camera to show the loading screen.", this);
+            return;
+        }
+
+        isLoadingScene = true;
+        StartCoroutine(LoadGameplayScene(mainCamera));
     }
 
     public void QuitGame()
@@ -68,5 +85,62 @@ public sealed class MainMenuController : MonoBehaviour
 
         mainMenuPanel.SetActive(mainMenuVisible);
         optionsPanel.SetActive(optionsVisible);
+    }
+
+    private IEnumerator LoadGameplayScene(Camera mainCamera)
+    {
+        GameObject blackout = new GameObject(
+            "Loading Blackout",
+            typeof(RectTransform),
+            typeof(Canvas),
+            typeof(Image));
+
+        RectTransform blackoutTransform = blackout.GetComponent<RectTransform>();
+        blackoutTransform.SetParent(mainCamera.transform, false);
+        blackoutTransform.localPosition = new Vector3(0f, 0f, 0.25f);
+        blackoutTransform.localScale = Vector3.one * 0.01f;
+        blackoutTransform.sizeDelta = new Vector2(1000f, 1000f);
+
+        Canvas canvas = blackout.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.WorldSpace;
+        canvas.worldCamera = mainCamera;
+        canvas.overrideSorting = true;
+        canvas.sortingOrder = short.MaxValue;
+
+        Image image = blackout.GetComponent<Image>();
+        image.color = Color.black;
+        image.raycastTarget = false;
+
+        if (mainMenuPanel != null)
+        {
+            mainMenuPanel.SetActive(false);
+        }
+
+        if (optionsPanel != null)
+        {
+            optionsPanel.SetActive(false);
+        }
+
+        yield return new WaitForEndOfFrame();
+
+        AsyncOperation loadOperation = SceneManager.LoadSceneAsync(gameplaySceneName);
+        if (loadOperation == null)
+        {
+            Debug.LogError($"Could not start loading gameplay scene '{gameplaySceneName}'.", this);
+            Destroy(blackout);
+            isLoadingScene = false;
+
+            if (mainMenuPanel != null)
+            {
+                mainMenuPanel.SetActive(true);
+            }
+
+            yield break;
+        }
+
+        while (!loadOperation.isDone)
+        {
+            yield return null;
+        }
     }
 }

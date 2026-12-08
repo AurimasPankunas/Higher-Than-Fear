@@ -17,6 +17,7 @@ public sealed class PlayerFallDeath : MonoBehaviour
     private XRBaseInteractor[] interactors;
     private float fallStartHeight;
     private bool isFalling;
+    private bool shouldDieOnLanding;
     private bool isDead;
 
     private void Awake()
@@ -49,7 +50,7 @@ public sealed class PlayerFallDeath : MonoBehaviour
         }
 
         bool isGrounded = characterController.isGrounded;
-        if (IsClimbing())
+        if (IsClimbing() && !shouldDieOnLanding)
         {
             ResetFallTracking();
             return;
@@ -67,14 +68,20 @@ public sealed class PlayerFallDeath : MonoBehaviour
             fallStartHeight = Mathf.Max(fallStartHeight, currentHeight);
             if (fallStartHeight - currentHeight >= fallDistance)
             {
-                Die();
-                return;
+                shouldDieOnLanding = true;
             }
         }
 
         if (isGrounded)
         {
-            ResetFallTracking();
+            if (shouldDieOnLanding)
+            {
+                Die();
+            }
+            else
+            {
+                ResetFallTracking();
+            }
         }
     }
 
@@ -97,6 +104,7 @@ public sealed class PlayerFallDeath : MonoBehaviour
     private void ResetFallTracking()
     {
         isFalling = false;
+        shouldDieOnLanding = false;
         fallStartHeight = transform.position.y;
     }
 

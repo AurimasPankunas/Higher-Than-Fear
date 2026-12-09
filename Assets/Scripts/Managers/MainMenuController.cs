@@ -8,20 +8,39 @@ public sealed class MainMenuController : MonoBehaviour
     [SerializeField] private string gameplaySceneName = "Main Scene";
     [SerializeField] private GameObject mainMenuPanel;
     [SerializeField] private GameObject optionsPanel;
+    [SerializeField] private GameObject deathScreenPanel;
 
+    private static bool deathScreenRequested;
     private bool isLoadingScene;
 
     private void Start()
     {
+        bool showDeathScreen = deathScreenRequested;
+        deathScreenRequested = false;
+
         if (mainMenuPanel != null)
         {
-            mainMenuPanel.SetActive(true);
+            mainMenuPanel.SetActive(!showDeathScreen);
         }
 
         if (optionsPanel != null)
         {
             optionsPanel.SetActive(false);
         }
+
+        if (deathScreenPanel != null)
+        {
+            deathScreenPanel.SetActive(showDeathScreen);
+        }
+        else if (showDeathScreen)
+        {
+            Debug.LogError("MainMenuController requires a death screen panel for death transitions.", this);
+        }
+    }
+
+    public static void RequestDeathScreen()
+    {
+        deathScreenRequested = true;
     }
 
     public void OpenOptions()

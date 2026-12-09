@@ -7,10 +7,10 @@ using UnityEngine.XR.Interaction.Toolkit.Locomotion.Climbing;
 
 public sealed class PlayerFallDeath : MonoBehaviour
 {
-    private const string MainMenuSceneName = "Main Menu";
-
     [SerializeField, Min(0.1f), Tooltip("Vertical distance in meters the player must fall before dying.")]
     private float fallDistance = 8f;
+    [SerializeField, Tooltip("World-space UI panel shown after the player dies.")]
+    private GameObject deathScreenPanel;
 
     private CharacterController characterController;
     private LocomotionProvider[] locomotionProviders;
@@ -19,9 +19,15 @@ public sealed class PlayerFallDeath : MonoBehaviour
     private bool isFalling;
     private bool shouldDieOnLanding;
     private bool isDead;
+    private bool isReloading;
 
     private void Awake()
     {
+        if (deathScreenPanel != null)
+        {
+            deathScreenPanel.SetActive(false);
+        }
+
         characterController = GetComponent<CharacterController>();
         if (characterController == null)
         {
@@ -117,6 +123,32 @@ public sealed class PlayerFallDeath : MonoBehaviour
         }
 
         characterController.enabled = false;
-        SceneManager.LoadScene(MainMenuSceneName);
+        if (deathScreenPanel == null)
+        {
+            Debug.LogError("PlayerFallDeath requires a death screen panel.", this);
+            return;
+        }
+
+        deathScreenPanel.SetActive(true);
+    }
+
+    public void Retry()
+    {
+        if (!isDead || isReloading)
+        {
+            return;
+        }
+
+        Scene activeScene = SceneManager.GetActiveScene();
+        if (!Application.CanStreamedLevelBeLoaded(activeScene.name))
+        {
+            Debug.LogError(
+                $"Gameplay scene '{activeScene.name}' is not enabled in Build Settings.",
+                this);
+            return;
+        }
+
+        isReloading = true;
+        SceneManager.LoadScene(activeScene.name);
     }
 }

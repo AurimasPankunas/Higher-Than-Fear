@@ -119,6 +119,7 @@ public sealed class AmbienceAudioController : MonoBehaviour
         source.playOnAwake = false;
         source.spatialBlend = 0f;
         source.volume = initialVolume;
+        AudioSettingsController.RouteAudioSource(source, GameAudioCategory.Ambience);
 
         if (clip == null)
         {

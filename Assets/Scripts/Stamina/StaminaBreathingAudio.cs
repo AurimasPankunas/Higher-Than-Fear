@@ -26,6 +26,7 @@ public sealed class StaminaBreathingAudio : MonoBehaviour
         audioSource.playOnAwake = false;
         audioSource.spatialBlend = 0f;
         audioSource.volume = 0f;
+        AudioSettingsController.RouteAudioSource(audioSource, GameAudioCategory.SFX);
     }
 
     private void OnEnable()

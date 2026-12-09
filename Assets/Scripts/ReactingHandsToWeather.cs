@@ -19,12 +19,28 @@ public class ReactingHandsToWeather : MonoBehaviour
     private void Awake()
     {
         climbInteractable = GetComponent<ClimbInteractable>();
+
+        if (weatherManager == null)
+        {
+            weatherManager = FindAnyObjectByType<WeatherManager>();
+        }
+
+        if (weatherManager == null)
+        {
+            Debug.LogError("ReactingHandsToWeather requires a WeatherManager.", this);
+            enabled = false;
+            return;
+        }
+
         climbInteractable.selectEntered.AddListener(OnSelectEntered);
     }
 
     private void OnDestroy()
     {
-        climbInteractable.selectEntered.RemoveListener(OnSelectEntered);
+        if (climbInteractable != null)
+        {
+            climbInteractable.selectEntered.RemoveListener(OnSelectEntered);
+        }
     }
 
     private void OnSelectEntered(SelectEnterEventArgs args)
@@ -54,6 +70,12 @@ public class ReactingHandsToWeather : MonoBehaviour
         {
             // The object is currently being held
             Weather currentWeather = weatherManager.GetCurrentWeather();
+            if (currentWeather == null)
+            {
+                Debug.LogError("WeatherManager has no current weather.", weatherManager);
+                enabled = false;
+                return;
+            }
 
             // Windy movement is handled independently by WindSlipHand on each tracked hand.
             if(currentWeather.name == "Rainy")

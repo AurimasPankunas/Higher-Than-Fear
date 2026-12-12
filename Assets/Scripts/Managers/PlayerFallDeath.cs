@@ -12,6 +12,17 @@ public sealed class PlayerFallDeath : MonoBehaviour
     [SerializeField, Min(0.1f), Tooltip("Vertical distance in meters the player must fall before dying.")]
     private float fallDistance = 8f;
 
+    [SerializeField, Min(0f), Tooltip("Minimum fall distance in meters before playing the landing impact.")]
+    private float minimumImpactFallDistance = 1f;
+
+    [SerializeField] private AudioClip landingImpactClip;
+    [SerializeField, Range(0f, 1f), Tooltip("Volume for landings that do not trigger death.")]
+    private float nonLethalLandingImpactVolume = 0.35f;
+
+    [SerializeField, Range(0f, 1f), Tooltip("Volume for landings that trigger death.")]
+    private float lethalLandingImpactVolume = 0.8f;
+
+    private static AudioSource sharedLandingAudioSource;
     private CharacterController characterController;
     private LocomotionProvider[] locomotionProviders;
     private XRBaseInteractor[] interactors;
@@ -35,6 +46,11 @@ public sealed class PlayerFallDeath : MonoBehaviour
             Debug.LogError("PlayerFallDeath fall distance must be greater than zero.", this);
             enabled = false;
             return;
+        }
+
+        if (landingImpactClip == null)
+        {
+            Debug.LogError("PlayerFallDeath requires a landing impact clip.", this);
         }
 
         locomotionProviders = GetComponents<LocomotionProvider>();
@@ -74,6 +90,11 @@ public sealed class PlayerFallDeath : MonoBehaviour
 
         if (isGrounded)
         {
+            if (isFalling && fallStartHeight - currentHeight >= minimumImpactFallDistance)
+            {
+                PlayLandingImpact();
+            }
+
             if (shouldDieOnLanding)
             {
                 Die();
@@ -106,6 +127,38 @@ public sealed class PlayerFallDeath : MonoBehaviour
         isFalling = false;
         shouldDieOnLanding = false;
         fallStartHeight = transform.position.y;
+    }
+
+    private void PlayLandingImpact()
+    {
+        if (landingImpactClip == null)
+        {
+            return;
+        }
+
+        float volume = shouldDieOnLanding
+            ? lethalLandingImpactVolume
+            : nonLethalLandingImpactVolume;
+        GetSharedLandingAudioSource().PlayOneShot(landingImpactClip, volume);
+    }
+
+    private static AudioSource GetSharedLandingAudioSource()
+    {
+        if (sharedLandingAudioSource != null)
+        {
+            return sharedLandingAudioSource;
+        }
+
+        GameObject audioObject = new GameObject("Player Landing Audio");
+        DontDestroyOnLoad(audioObject);
+
+        sharedLandingAudioSource = audioObject.AddComponent<AudioSource>();
+        sharedLandingAudioSource.playOnAwake = false;
+        sharedLandingAudioSource.loop = false;
+        sharedLandingAudioSource.spatialBlend = 0f;
+        sharedLandingAudioSource.dopplerLevel = 0f;
+        AudioSettingsController.RouteAudioSource(sharedLandingAudioSource, GameAudioCategory.SFX);
+        return sharedLandingAudioSource;
     }
 
     private void Die()

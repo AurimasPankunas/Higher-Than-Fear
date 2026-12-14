@@ -1,5 +1,5 @@
+using System.Collections;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class WeatherManager : MonoBehaviour
 {
@@ -21,27 +21,34 @@ public class WeatherManager : MonoBehaviour
     public class Weather
     {
         public string name;
-        public float temperature;
-        public float rainStrength;
-        public float windSpeed;
         // The first enum value is North, so older scene data with no saved direction defaults north.
         public WindDirection windDirection;
 
         /// <summary>Creates a weather value; omitted wind directions default to North.</summary>
-        public Weather(string name, float temperature, float rainStrength, float windSpeed, WindDirection windDirection = WindDirection.North)
+        public Weather(string name, WindDirection windDirection = WindDirection.North)
         {
             this.name = name;
-            this.temperature = temperature;
-            this.rainStrength = rainStrength;
-            this.windSpeed = windSpeed;
             this.windDirection = windDirection;
         }
     }
 
+    [Header("Random Weather")]
+    [SerializeField, Min(0f)] private float calmDurationMin = 120f;
+    [SerializeField, Min(0f)] private float calmDurationMax = 300f;
+    [SerializeField, Min(0f)] private float eventDurationMin = 60f;
+    [SerializeField, Min(0f)] private float eventDurationMax = 90f;
+
+    [Header("Rain Particles")]
+    [SerializeField] private ParticleSystem rainParticles;
+
     /// <summary>
     /// The current weather condition.
     /// </summary>
-    [SerializeField] private Weather currentWeather = new Weather("Sunny", 25f, 0f, 5f);
+    [SerializeField] private Weather currentWeather = new Weather("Sunny");
+
+    private float timeUntilNextChange;
+    private bool isEventActive;
+    private Coroutine disableRainRoutine;
 
     /// <summary>
     /// Returns the current weather condition.
@@ -53,62 +60,128 @@ public class WeatherManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Returns wind direction multiplied by wind speed in world units per second.
+    /// Returns the horizontal direction the wind travels toward as a unit vector.
     /// </summary>
-    public Vector3 GetWindVelocity()
+    public Vector3 GetWindDirectionVector()
     {
         // Convert the inspector-friendly compass setting to a unit vector in world space.
-        Vector3 direction = currentWeather.windDirection switch
+        return currentWeather.windDirection switch
         {
             WindDirection.East => Vector3.right,
             WindDirection.South => Vector3.back,
             WindDirection.West => Vector3.left,
             _ => Vector3.forward
         };
-
-        // Multiply the direction by its speed so callers can use this directly as velocity.
-        return direction * currentWeather.windSpeed;
     }
 
     /// <summary>
     /// Sets the current weather condition.
     /// </summary>
     /// <param name="name">The name of the weather condition.</param>
-    /// <param name="temperature">The temperature of the weather condition.</param>
-    /// <param name="rainStrength">The rainStrength of the weather condition.</param>
-    /// <param name="windSpeed">The wind speed of the weather condition.</param>
     /// <param name="windDirection">The compass direction the wind travels toward.</param>
-    public void SetWeather(string name, float temperature, float rainStrength, float windSpeed, WindDirection windDirection = WindDirection.North)
+    public void SetWeather(string name, WindDirection windDirection = WindDirection.North)
     {
-        currentWeather = new Weather(name, temperature, rainStrength, windSpeed, windDirection);
+        currentWeather = new Weather(name, windDirection);
+        SetRainParticlesActive(name == "Rainy");
     }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    private void Start()
     {
-        
+        SetWeather("Sunny", GetRandomWindDirection());
+        timeUntilNextChange = GetRandomDuration(calmDurationMin, calmDurationMax);
     }
 
-    // Update is called once per frame
-    void Update()
+    private void Update()
     {
-        // Temporary keyboard controls let the weather reactions be tested before a weather system is added.
-        if (Keyboard.current != null && Keyboard.current.kKey.wasPressedThisFrame)
+        timeUntilNextChange -= Time.deltaTime;
+        if (timeUntilNextChange > 0f)
         {
-            currentWeather.name = "Windy";
-            Debug.Log("Weather changed to Windy");
+            return;
         }
 
-        if (Keyboard.current != null && Keyboard.current.lKey.wasPressedThisFrame)
+        if (!isEventActive)
         {
-            currentWeather.name = "Rainy";
-            Debug.Log("Weather changed to Rainy");
+            // Start a random wind or rain event for a random duration.
+            isEventActive = true;
+            timeUntilNextChange = GetRandomDuration(eventDurationMin, eventDurationMax);
+            string eventName = Random.Range(0, 2) == 0 ? "Windy" : "Rainy";
+            SetWeather(eventName, GetRandomWindDirection());
+            Debug.Log($"Weather changed to {eventName}");
         }
-
-        if (Keyboard.current != null && Keyboard.current.nKey.wasPressedThisFrame)
+        else
         {
-            SetWeather("Sunny", 25f, 0f, 5f);
+            // Return to calm weather for a random duration before the next event.
+            isEventActive = false;
+            timeUntilNextChange = GetRandomDuration(calmDurationMin, calmDurationMax);
+            SetWeather("Sunny", GetRandomWindDirection());
             Debug.Log("Weather changed to Sunny");
         }
+    }
+
+    private static float GetRandomDuration(float min, float max)
+    {
+        return Random.Range(Mathf.Min(min, max), Mathf.Max(min, max));
+    }
+
+    private static WindDirection GetRandomWindDirection()
+    {
+        return (WindDirection)Random.Range(0, 4);
+    }
+
+    private void SetRainParticlesActive(bool active)
+    {
+        if (rainParticles == null)
+        {
+            return;
+        }
+
+        if (active)
+        {
+            if (disableRainRoutine != null)
+            {
+                StopCoroutine(disableRainRoutine);
+                disableRainRoutine = null;
+            }
+
+            // The rain object starts disabled in the scene, so enable it before playing.
+            if (!rainParticles.gameObject.activeSelf)
+            {
+                rainParticles.gameObject.SetActive(true);
+            }
+
+            rainParticles.Play();
+            return;
+        }
+
+        if (!rainParticles.gameObject.activeSelf)
+        {
+            return;
+        }
+
+        // Let raindrops already in the air finish falling before hiding the emitter.
+        rainParticles.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        if (disableRainRoutine != null)
+        {
+            StopCoroutine(disableRainRoutine);
+        }
+
+        disableRainRoutine = StartCoroutine(DisableRainWhenFinished());
+    }
+
+    private IEnumerator DisableRainWhenFinished()
+    {
+        yield return null;
+
+        while (rainParticles != null && rainParticles.particleCount > 0)
+        {
+            yield return null;
+        }
+
+        if (rainParticles != null && currentWeather.name != "Rainy")
+        {
+            rainParticles.gameObject.SetActive(false);
+        }
+
+        disableRainRoutine = null;
     }
 }

@@ -22,8 +22,31 @@ public class Time_Manager : MonoBehaviour
 
     [SerializeField] private Light directionalLight;
 
+    [Header("Weather Visuals")]
+    [SerializeField] private WeatherManager weatherManager;
+    [SerializeField, Min(0.01f)] private float weatherTransitionDuration = 4f;
+    [SerializeField, Min(0f)] private float rainyFogDensityBoost = 0.06f;
+    [SerializeField] private Color rainyFogColor = new Color(0.17f, 0.2f, 0.24f, 1f);
+    [SerializeField, Range(0f, 8f)] private float rainySkyExposure = 0.35f;
+    [SerializeField] private Color rainySkyTint = new Color(0.32f, 0.35f, 0.4f, 1f);
+    [SerializeField, Range(0f, 1f)] private float rainyLightDimming = 0.45f;
+    [SerializeField, Range(0f, 1f)] private float windyVisualStrength = 0.3f;
+
     private Material originalSkybox;
     private Material runtimeSkybox;
+
+    private float baseFogDensity;
+    private Color baseFogColor;
+    private float baseAmbientIntensity;
+    private float baseDirectionalLightIntensity;
+
+    private float baseSkyExposure1;
+    private float baseSkyExposure2;
+    private Color baseSkyTint1;
+    private Color baseSkyTint2;
+
+    private float weatherVisualStrength;
+
     [SerializeField] private int minutes;
     public int Minutes
     {
@@ -49,6 +72,14 @@ public class Time_Manager : MonoBehaviour
 
     private float tempSecond;
 
+    private void Awake()
+    {
+        if (weatherManager == null)
+        {
+            weatherManager = FindAnyObjectByType<WeatherManager>();
+        }
+    }
+
     private void OnEnable()
     {
         originalSkybox = RenderSettings.skybox;
@@ -56,6 +87,12 @@ public class Time_Manager : MonoBehaviour
         {
             runtimeSkybox = new Material(originalSkybox);
             RenderSettings.skybox = runtimeSkybox;
+
+            // Remember the authored sky values so weather can tint and dim the sky.
+            baseSkyExposure1 = runtimeSkybox.GetFloat("_Exposure1");
+            baseSkyExposure2 = runtimeSkybox.GetFloat("_Exposure2");
+            baseSkyTint1 = runtimeSkybox.GetColor("_Tint1");
+            baseSkyTint2 = runtimeSkybox.GetColor("_Tint2");
         }
     }
 
@@ -77,18 +114,15 @@ public class Time_Manager : MonoBehaviour
 
     private void Start()
     {
-        if (hours >= 20 || hours < 6)
+        baseFogDensity = GetFogDensityForHour(hours);
+        baseFogColor = RenderSettings.fogColor;
+        baseAmbientIntensity = RenderSettings.ambientIntensity;
+        if (directionalLight != null)
         {
-            RenderSettings.fogDensity = fogNightDensity;
+            baseDirectionalLightIntensity = directionalLight.intensity;
         }
-        else if ((hours >= 6 && hours < 8) || (hours >= 18 && hours < 20))
-        {
-            RenderSettings.fogDensity = fogTwilightDensity;
-        }
-        else
-        {
-            RenderSettings.fogDensity = fogDayDensity;
-        }
+
+        ApplyWeatherVisuals();
     }
 
     public void Update()
@@ -99,6 +133,8 @@ public class Time_Manager : MonoBehaviour
             tempSecond = 0f;
             Minutes = minutes + 1;
         }
+
+        UpdateWeatherVisuals();
     }
 
     private void OnMinuteChange(int value)
@@ -162,7 +198,7 @@ public class Time_Manager : MonoBehaviour
 
     private IEnumerator LerpLight(Gradient lightGradient, float targetFogDensity, float duration)
     {
-        float startingFogDensity = RenderSettings.fogDensity;
+        float startingFogDensity = baseFogDensity;
         for (float t = 0f; t < duration; t += Time.deltaTime)
         {
             float blend = t / duration;
@@ -171,8 +207,10 @@ public class Time_Manager : MonoBehaviour
             {
                 directionalLight.color = lightColor;
             }
-            RenderSettings.fogColor = lightColor;
-            RenderSettings.fogDensity = Mathf.Lerp(startingFogDensity, targetFogDensity, blend);
+
+            // Update the day/night baseline; weather is applied on top of it later this frame.
+            baseFogColor = lightColor;
+            baseFogDensity = Mathf.Lerp(startingFogDensity, targetFogDensity, blend);
             yield return null;
         }
         Color finalLightColor = lightGradient.Evaluate(1f);
@@ -180,7 +218,77 @@ public class Time_Manager : MonoBehaviour
         {
             directionalLight.color = finalLightColor;
         }
-        RenderSettings.fogColor = finalLightColor;
-        RenderSettings.fogDensity = targetFogDensity;
+        baseFogColor = finalLightColor;
+        baseFogDensity = targetFogDensity;
+    }
+
+    private float GetFogDensityForHour(int hour)
+    {
+        if (hour >= 20 || hour < 6)
+        {
+            return fogNightDensity;
+        }
+
+        if ((hour >= 6 && hour < 8) || (hour >= 18 && hour < 20))
+        {
+            return fogTwilightDensity;
+        }
+
+        return fogDayDensity;
+    }
+
+    private void UpdateWeatherVisuals()
+    {
+        float targetStrength = 0f;
+        WeatherManager.Weather weather = weatherManager != null ? weatherManager.GetCurrentWeather() : null;
+        if (weather != null)
+        {
+            if (weather.name == "Rainy")
+            {
+                targetStrength = 1f;
+            }
+            else if (weather.name == "Windy")
+            {
+                targetStrength = windyVisualStrength;
+            }
+        }
+
+        // Blend weather in and out so the sky and fog do not change abruptly.
+        weatherVisualStrength = Mathf.MoveTowards(
+            weatherVisualStrength,
+            targetStrength,
+            Time.deltaTime / Mathf.Max(0.01f, weatherTransitionDuration));
+
+        ApplyWeatherVisuals();
+    }
+
+    private void ApplyWeatherVisuals()
+    {
+        float strength = weatherVisualStrength;
+
+        // Fog is applied on top of the current day/night baseline so both systems can run together.
+        RenderSettings.fogDensity = baseFogDensity + rainyFogDensityBoost * strength;
+        RenderSettings.fogColor = Color.Lerp(baseFogColor, rainyFogColor, strength);
+        RenderSettings.ambientIntensity = Mathf.Lerp(
+            baseAmbientIntensity,
+            baseAmbientIntensity * (1f - rainyLightDimming),
+            strength);
+
+        if (directionalLight != null)
+        {
+            directionalLight.intensity = Mathf.Lerp(
+                baseDirectionalLightIntensity,
+                baseDirectionalLightIntensity * (1f - rainyLightDimming),
+                strength);
+        }
+
+        if (runtimeSkybox != null)
+        {
+            float exposure = Mathf.Lerp(baseSkyExposure1, rainySkyExposure, strength);
+            runtimeSkybox.SetFloat("_Exposure1", exposure);
+            runtimeSkybox.SetFloat("_Exposure2", Mathf.Lerp(baseSkyExposure2, rainySkyExposure, strength));
+            runtimeSkybox.SetColor("_Tint1", Color.Lerp(baseSkyTint1, rainySkyTint, strength));
+            runtimeSkybox.SetColor("_Tint2", Color.Lerp(baseSkyTint2, rainySkyTint, strength));
+        }
     }
 }

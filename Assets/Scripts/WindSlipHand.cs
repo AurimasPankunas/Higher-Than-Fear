@@ -16,8 +16,8 @@ public class WindSlipHand : MonoBehaviour, IXRSelectFilter
     [SerializeField] private AnimateHandOnInput handAnimation;
     [SerializeField] private ClimbingHandVisualLatch visualLatch;
 
-    // Converts the weather's wind speed into visual hand-slide speed.
-    [SerializeField, Min(0f)] private float windSlipMultiplier = 0.02f;
+    // Converts the weather's wind direction into visual hand-slide speed.
+    [SerializeField, Min(0f)] private float windSlipMultiplier = 0.1f;
     // A hand slips when its visual attach point is this far outside the saved rung collider.
     [SerializeField, Min(0f)] private float slipDistance = 0.12f;
     // How quickly the visual pivot returns to neutral after the hand stops holding a rung.
@@ -237,7 +237,7 @@ public class WindSlipHand : MonoBehaviour, IXRSelectFilter
         }
 
         // Accumulate a world-space displacement so turning the player does not rotate the wind.
-        slideOffsetWorld += weatherManager.GetWindVelocity() * windSlipMultiplier * Time.deltaTime;
+        slideOffsetWorld += weatherManager.GetWindDirectionVector() * windSlipMultiplier * Time.deltaTime;
         ApplyVisualOffset();
 
         // Compare the offset visual attach point against only the rung captured when this hand grabbed.

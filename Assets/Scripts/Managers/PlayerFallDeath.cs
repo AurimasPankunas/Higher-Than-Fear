@@ -30,6 +30,9 @@ public sealed class PlayerFallDeath : MonoBehaviour
     private bool isFalling;
     private bool shouldDieOnLanding;
     private bool isDead;
+    private bool endingDeathRequested;
+
+    public bool IsDead => isDead;
 
     private void Awake()
     {
@@ -66,7 +69,7 @@ public sealed class PlayerFallDeath : MonoBehaviour
         }
 
         bool isGrounded = characterController.isGrounded;
-        if (IsClimbing() && !shouldDieOnLanding)
+        if (!endingDeathRequested && IsClimbing() && !shouldDieOnLanding)
         {
             ResetFallTracking();
             return;
@@ -161,6 +164,25 @@ public sealed class PlayerFallDeath : MonoBehaviour
         return sharedLandingAudioSource;
     }
 
+    public void PrepareEndingFall()
+    {
+        endingDeathRequested = true;
+        isFalling = false;
+        shouldDieOnLanding = false;
+        fallStartHeight = transform.position.y;
+    }
+
+    public void ForceEndingDeath()
+    {
+        if (isDead)
+        {
+            return;
+        }
+
+        endingDeathRequested = true;
+        Die();
+    }
+
     private void Die()
     {
         isDead = true;
@@ -178,7 +200,15 @@ public sealed class PlayerFallDeath : MonoBehaviour
             return;
         }
 
-        MainMenuController.RequestDeathScreen();
+        if (endingDeathRequested)
+        {
+            MainMenuController.RequestThanksScreen();
+        }
+        else
+        {
+            MainMenuController.RequestDeathScreen();
+        }
+
         SceneManager.LoadScene(MainMenuSceneName);
     }
 }

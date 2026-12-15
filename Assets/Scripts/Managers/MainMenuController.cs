@@ -9,23 +9,36 @@ public sealed class MainMenuController : MonoBehaviour
     [SerializeField] private GameObject mainMenuPanel;
     [SerializeField] private GameObject optionsPanel;
     [SerializeField] private GameObject deathScreenPanel;
+    [SerializeField] private GameObject thanksScreenPanel;
 
     private static bool deathScreenRequested;
+    private static bool thanksScreenRequested;
     private bool isLoadingScene;
 
     private void Start()
     {
-        bool showDeathScreen = deathScreenRequested;
+        bool showThanksScreen = thanksScreenRequested;
+        bool showDeathScreen = !showThanksScreen && deathScreenRequested;
         deathScreenRequested = false;
+        thanksScreenRequested = false;
 
         if (mainMenuPanel != null)
         {
-            mainMenuPanel.SetActive(!showDeathScreen);
+            mainMenuPanel.SetActive(!showThanksScreen && !showDeathScreen);
         }
 
         if (optionsPanel != null)
         {
             optionsPanel.SetActive(false);
+        }
+
+        if (thanksScreenPanel != null)
+        {
+            thanksScreenPanel.SetActive(showThanksScreen);
+        }
+        else if (showThanksScreen)
+        {
+            Debug.LogError("MainMenuController requires a thanks screen panel for ending transitions.", this);
         }
 
         if (deathScreenPanel != null)
@@ -41,6 +54,27 @@ public sealed class MainMenuController : MonoBehaviour
     public static void RequestDeathScreen()
     {
         deathScreenRequested = true;
+    }
+
+    public static void RequestThanksScreen()
+    {
+        thanksScreenRequested = true;
+    }
+
+    public void CloseThanksScreen()
+    {
+        if (thanksScreenPanel != null)
+        {
+            thanksScreenPanel.SetActive(false);
+        }
+
+        if (mainMenuPanel == null)
+        {
+            Debug.LogError("MainMenuController requires a reference to the main menu panel.", this);
+            return;
+        }
+
+        SetMenuPanels(mainMenuVisible: true, optionsVisible: false);
     }
 
     public void OpenOptions()

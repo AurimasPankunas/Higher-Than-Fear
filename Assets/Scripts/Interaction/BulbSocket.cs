@@ -17,6 +17,8 @@ public sealed class BulbSocket : MonoBehaviour, IXRSelectFilter
     private MaterialPropertyBlock propertyBlock;
     private ScrewableBulb trackedBulb;
 
+    public bool HasBulb => trackedBulb != null && trackedBulb.IsInstalled;
+
     public bool canProcess => isActiveAndEnabled;
 
     private void Awake()

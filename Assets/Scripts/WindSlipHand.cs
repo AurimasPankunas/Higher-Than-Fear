@@ -236,8 +236,14 @@ public class WindSlipHand : MonoBehaviour, IXRSelectFilter
             return;
         }
 
-        // Accumulate a world-space displacement so turning the player does not rotate the wind.
-        slideOffsetWorld += weatherManager.GetWindDirectionVector() * windSlipMultiplier * Time.deltaTime;
+        if (!TryGetSidewaysWindDirection(out Vector3 sideDirection))
+        {
+            Debug.LogError("Cannot determine a horizontal wind-slip direction for the held climbable.", heldClimbable);
+            enabled = false;
+            return;
+        }
+
+        slideOffsetWorld += sideDirection * windSlipMultiplier * Time.deltaTime;
         ApplyVisualOffset();
 
         // Compare the offset visual attach point against only the rung captured when this hand grabbed.
@@ -247,6 +253,37 @@ public class WindSlipHand : MonoBehaviour, IXRSelectFilter
         {
             ForceSlip();
         }
+    }
+
+    private bool TryGetSidewaysWindDirection(out Vector3 sideDirection)
+    {
+        sideDirection = Vector3.zero;
+        if (heldRungCollider is CapsuleCollider capsule)
+        {
+            Vector3 localAxis = capsule.direction == 0 ? Vector3.right
+                : capsule.direction == 1 ? Vector3.up
+                : Vector3.forward;
+            sideDirection = Vector3.ProjectOnPlane(capsule.transform.TransformDirection(localAxis), Vector3.up);
+        }
+
+        // Vertical rails do not have a horizontal length; use their climbable's sideways axis.
+        if (sideDirection.sqrMagnitude < 0.0001f)
+        {
+            sideDirection = Vector3.ProjectOnPlane(heldClimbable.transform.right, Vector3.up);
+        }
+
+        if (sideDirection.sqrMagnitude < 0.0001f)
+        {
+            return false;
+        }
+
+        sideDirection.Normalize();
+        if (Vector3.Dot(sideDirection, weatherManager.GetWindDirectionVector()) < -0.0001f)
+        {
+            sideDirection = -sideDirection;
+        }
+
+        return true;
     }
 
     private void ForceSlip()

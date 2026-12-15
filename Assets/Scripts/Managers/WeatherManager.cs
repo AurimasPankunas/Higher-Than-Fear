@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class WeatherManager : MonoBehaviour
 {
+    private const WindDirection FixedWindDirection = WindDirection.North;
+
     /// <summary>
     /// Cardinal direction the wind travels toward, using Unity's horizontal world axes.
     /// </summary>
@@ -87,7 +89,7 @@ public class WeatherManager : MonoBehaviour
 
     private void Start()
     {
-        SetWeather("Sunny", GetRandomWindDirection());
+        SetWeather("Sunny", FixedWindDirection);
         timeUntilNextChange = GetRandomDuration(calmDurationMin, calmDurationMax);
     }
 
@@ -105,7 +107,7 @@ public class WeatherManager : MonoBehaviour
             isEventActive = true;
             timeUntilNextChange = GetRandomDuration(eventDurationMin, eventDurationMax);
             string eventName = Random.Range(0, 2) == 0 ? "Windy" : "Rainy";
-            SetWeather(eventName, GetRandomWindDirection());
+            SetWeather(eventName, FixedWindDirection);
             Debug.Log($"Weather changed to {eventName}");
         }
         else
@@ -113,7 +115,7 @@ public class WeatherManager : MonoBehaviour
             // Return to calm weather for a random duration before the next event.
             isEventActive = false;
             timeUntilNextChange = GetRandomDuration(calmDurationMin, calmDurationMax);
-            SetWeather("Sunny", GetRandomWindDirection());
+            SetWeather("Sunny", FixedWindDirection);
             Debug.Log("Weather changed to Sunny");
         }
     }
@@ -121,11 +123,6 @@ public class WeatherManager : MonoBehaviour
     private static float GetRandomDuration(float min, float max)
     {
         return Random.Range(Mathf.Min(min, max), Mathf.Max(min, max));
-    }
-
-    private static WindDirection GetRandomWindDirection()
-    {
-        return (WindDirection)Random.Range(0, 4);
     }
 
     private void SetRainParticlesActive(bool active)
